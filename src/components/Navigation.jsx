@@ -62,6 +62,16 @@ const Navigation = () => {
             >
               Profile
             </Link>
+            <Link
+              to="/forgot-password"
+              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                isActive('/forgot-password') 
+                  ? 'text-indigo-600 bg-indigo-50' 
+                  : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-50'
+              }`}
+            >
+              Reset Password
+            </Link>
           </div>
 
           {/* Mobile menu button */}
@@ -123,6 +133,16 @@ const Navigation = () => {
             }`}
           >
             Profile
+          </Link>
+          <Link
+            to="/forgot-password"
+            className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${
+              isActive('/forgot-password') 
+                ? 'text-indigo-600 bg-indigo-50' 
+                : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-100'
+            }`}
+          >
+            Reset Password
           </Link>
         </div>
       </div>
