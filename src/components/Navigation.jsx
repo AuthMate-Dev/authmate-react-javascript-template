@@ -1,10 +1,21 @@
-import { Link, useLocation } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { AuthMateClient } from 'authmate';
 
 const Navigation = () => {
+  const navigate = useNavigate();
   const location = useLocation();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const isActive = (path) => {
     return location.pathname === path;
+  };
+
+  const isAuthenticated = AuthMateClient.isAuthenticated();
+
+  const handleLogout = () => {
+    AuthMateClient.logout();
+    navigate('/');
   };
 
   return (
@@ -24,63 +35,65 @@ const Navigation = () => {
           <div className="hidden md:flex items-center space-x-8">
             <Link
               to="/"
-              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                isActive('/') 
-                  ? 'text-indigo-600 bg-indigo-50' 
-                  : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-50'
-              }`}
+              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${isActive('/')
+                ? 'text-indigo-600 bg-indigo-50'
+                : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-50'
+                }`}
             >
               Home
             </Link>
-            <Link
-              to="/login"
-              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                isActive('/login') 
-                  ? 'text-indigo-600 bg-indigo-50' 
-                  : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-50'
-              }`}
-            >
-              Login
-            </Link>
-            <Link
-              to="/signup"
-              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                isActive('/signup') 
-                  ? 'text-indigo-600 bg-indigo-50' 
-                  : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-50'
-              }`}
-            >
-              Sign Up
-            </Link>
-            <Link
-              to="/profile"
-              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                isActive('/profile') 
-                  ? 'text-indigo-600 bg-indigo-50' 
-                  : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-50'
-              }`}
-            >
-              Profile
-            </Link>
-            <Link
-              to="/forgot-password"
-              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                isActive('/forgot-password') 
-                  ? 'text-indigo-600 bg-indigo-50' 
-                  : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-50'
-              }`}
-            >
-              Reset Password
-            </Link>
+
+            {isAuthenticated ? (
+              <>
+                <Link
+                  to="/profile"
+                  className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${isActive('/profile')
+                    ? 'text-indigo-600 bg-indigo-50'
+                    : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-50'
+                    }`}
+                >
+                  Profile
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-indigo-600 hover:bg-gray-50 transition-colors"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${isActive('/login')
+                    ? 'text-indigo-600 bg-indigo-50'
+                    : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-50'
+                    }`}
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/signup"
+                  className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${isActive('/signup')
+                    ? 'text-indigo-600 bg-indigo-50'
+                    : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-50'
+                    }`}
+                >
+                  Sign Up
+                </Link>
+                
+              </>
+            )}
           </div>
 
           {/* Mobile menu button */}
           <div className="md:hidden flex items-center">
             <button
               type="button"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="bg-white inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500"
               aria-controls="mobile-menu"
-              aria-expanded="false"
+              aria-expanded={isMobileMenuOpen}
             >
               <span className="sr-only">Open main menu</span>
               <svg className="block h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -92,60 +105,70 @@ const Navigation = () => {
       </div>
 
       {/* Mobile menu */}
-      <div className="md:hidden" id="mobile-menu">
-        <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-gray-50">
-          <Link
-            to="/"
-            className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${
-              isActive('/') 
-                ? 'text-indigo-600 bg-indigo-50' 
+      {isMobileMenuOpen && (
+        <div className="md:hidden" id="mobile-menu">
+          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-gray-50">
+            <Link
+              to="/"
+              className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${isActive('/')
+                ? 'text-indigo-600 bg-indigo-50'
                 : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-100'
-            }`}
-          >
-            Home
-          </Link>
-          <Link
-            to="/login"
-            className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${
-              isActive('/login') 
-                ? 'text-indigo-600 bg-indigo-50' 
-                : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-100'
-            }`}
-          >
-            Login
-          </Link>
-          <Link
-            to="/signup"
-            className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${
-              isActive('/signup') 
-                ? 'text-indigo-600 bg-indigo-50' 
-                : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-100'
-            }`}
-          >
-            Sign Up
-          </Link>
-          <Link
-            to="/profile"
-            className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${
-              isActive('/profile') 
-                ? 'text-indigo-600 bg-indigo-50' 
-                : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-100'
-            }`}
-          >
-            Profile
-          </Link>
-          <Link
-            to="/forgot-password"
-            className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${
-              isActive('/forgot-password') 
-                ? 'text-indigo-600 bg-indigo-50' 
-                : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-100'
-            }`}
-          >
-            Reset Password
-          </Link>
+                }`}
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              Home
+            </Link>
+
+            {isAuthenticated ? (
+              <>
+                <Link
+                  to="/profile"
+                  className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${isActive('/profile')
+                    ? 'text-indigo-600 bg-indigo-50'
+                    : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-100'
+                    }`}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Profile
+                </Link>
+                <button
+                  onClick={() => {
+                    handleLogout();
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-indigo-600 hover:bg-gray-100 transition-colors"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${isActive('/login')
+                    ? 'text-indigo-600 bg-indigo-50'
+                    : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-100'
+                    }`}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/signup"
+                  className={`block px-3 py-2 rounded-md text-base font-medium transition-colors ${isActive('/signup')
+                    ? 'text-indigo-600 bg-indigo-50'
+                    : 'text-gray-700 hover:text-indigo-600 hover:bg-gray-100'
+                    }`}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Sign Up
+                </Link>
+                
+              </>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </nav>
   );
 };

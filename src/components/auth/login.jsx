@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AuthMateClient } from 'authmate';
+import { AuthMateClient, tokenStorage } from 'authmate';
 
 // Replace with your actual AuthMate API key
 const apiKey = import.meta.env.VITE_AUTHMATE_API_KEY;
@@ -76,8 +76,9 @@ const Login = () => {
 
             // Handle successful login here
             // You can store the JWT token in localStorage if needed
-            if (loginRes.token) {
-                localStorage.setItem('authToken', loginRes.token);
+            if (loginRes.data.tokens.refresh && loginRes.data.tokens.access) {
+                // Store tokens in tokenStorage
+                tokenStorage.set(loginRes.data.tokens.access, loginRes.data.tokens.refresh);
             }
 
             // Redirect to profile page after successful login
